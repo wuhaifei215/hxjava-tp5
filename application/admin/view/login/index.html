@@ -2,105 +2,124 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <title>{$siteconfig.websitename|default='后台管理系统'} - 登录</title>
-    <link rel="stylesheet" href="/static/login/css/reset.css">
-    <link rel="stylesheet" href="/static/login/css/login.css">
+    <title>管理员登录</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: Arial, sans-serif; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .login-box {
+            background: #fff;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            width: 400px;
+        }
+        .login-box h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #333;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #666;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .btn-login {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: #fff;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .btn-login:hover {
+            opacity: 0.9;
+        }
+        .error {
+            color: #f00;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+    </style>
 </head>
 <body>
-<div class="loginWrapper clearfix">
-    <div class="banWrapper"></div>
-    <div class="loginMain">
-        <div class="loginWidth">
-            <div class="loginLogoDiv" style="text-align:center;">
-                <h2>欢迎登录【{$siteconfig.websitename|default='支付平台'}】管理平台</h2>
+    <div class="login-box">
+        <h2>管理后台登录</h2>
+        <div class="error" id="error"></div>
+        <form id="loginForm">
+            <div class="form-group">
+                <label>用户名</label>
+                <input type="text" name="username" id="username" required>
             </div>
-            <form class="formLogin" id="formlogin" method="post" role="form">
-                <div class="loginList loginListUser">
-                    <label>账号</label>
-                    <input type="text" class="loginText" name="username" id="username" value="" placeholder="请输入用户名"/>
-                </div>
-                <div class="loginList loginListPwd">
-                    <label>密码</label>
-                    <input type="password" class="loginText" name="password" id="password" value="" placeholder="请输入密码"/>
-                </div>
-                <div class="loginList loginListPwd">
-                    <label>动态码</label>
-                    <input type="text" class="loginText" name="tezheng" id="tezheng" value="" placeholder="动态码"/>
-                </div>
-                <div class="loginList loginListCode">
-                    <label>验证码</label>
-                    <input type="text" class="loginText" name="verify" id="captcha" value="" placeholder="验证码" autocomplete="off"/>
-                    <img src="{:url('admin/login/verifycode', ['csrf_token'=>$csrf_token])}" id="vercodeImg" alt="验证码" onclick="reimg()" style="cursor:pointer;vertical-align:middle;"/>
-                </div>
-                <div class="sysError" style="display:none"><label></label><span><i></i><em></em></span></div>
-                <input class="loginBtn" type="button" id="loginBtn" value="立即登录"/>
-            </form>
-        </div>
+            <div class="form-group">
+                <label>密码</label>
+                <input type="password" name="password" id="password" required>
+            </div>
+            <div class="form-group">
+                <label>验证码</label>
+                <input type="text" name="verify" id="verify" style="width:60%;float:left;">
+                <img src="{:url('admin/login/verifycode')}" id="vercode" onclick="this.src='{:url(\"admin/login/verifycode\")}?rnd='+Math.random()" style="cursor:pointer;height:38px;margin-left:10px;">
+            </div>
+            <button type="submit" class="btn-login">登录</button>
+        </form>
     </div>
-</div>
-<div class="loginFooter clearfix"></div>
-
-<script src="/static/js/jquery.min.js"></script>
-<script src="/static/lib/layer/layer.js"></script>
-<script>
-var csrf_token = "{$csrf_token}";
-
-$("#loginBtn").click(function () {
-    var username = $("#username").val();
-    var password = $("#password").val();
-    var verify = $("#captcha").val();
-    var tezheng = $("#tezheng").val();
-
-    username = $.trim(username);
-    password = $.trim(password);
-    verify = $.trim(verify);
-
-    if (username.length < 1) {
-        layer.msg('请输入用户名');
-        return false;
-    }
-    if (password.length < 6) {
-        layer.msg('密码长度不能少于6位');
-        return false;
-    }
-    if (verify == '') {
-        layer.msg('请输入验证码');
-        return false;
-    }
-
-    $.ajax({
-        type: 'post',
-        url: '{:url("admin/login/checkLogin")}',
-        data: { username: username, password: password, verify: verify, tezheng: tezheng },
-        dataType: 'json',
-        success: function(info) {
-            if (info.errorno == 0) {
-                layer.msg(info.msg);
-                setTimeout(function () {
-                    location.href = info.url;
-                }, 1000);
-            } else {
-                layer.msg(info.msg, {icon: 5});
-                if(info.msg.indexOf('验证码') > -1) {
-                    $('#captcha').val('');
-                    $('#captcha').focus();
-                    reimg();
-                }
+    
+    <script src="/static/js/jquery.min.js"></script>
+    <script>
+    $(function() {
+        $('#loginForm').submit(function(e) {
+            e.preventDefault();
+            
+            var username = $('#username').val();
+            var password = $('#password').val();
+            var verify = $('#verify').val();
+            
+            if (!username || !password) {
+                $('#error').text('请输入用户名和密码');
+                return;
             }
-        }
+            
+            $.ajax({
+                type: 'POST',
+                url: '{:url("admin/login/checkLogin")}',
+                data: {username: username, password: password, verify: verify},
+                dataType: 'json',
+                success: function(res) {
+                    if (res.errorno == 0) {
+                        location.href = res.url;
+                    } else {
+                        $('#error').text(res.msg);
+                        $('#vercode').click();
+                    }
+                },
+                error: function() {
+                    $('#error').text('请求失败，请重试');
+                }
+            });
+        });
     });
-});
-
-document.onkeydown = function (e) {
-    if (event.keyCode == 13) {
-        $("#loginBtn").click();
-    }
-};
-
-function reimg() {
-    var img = document.getElementById("vercodeImg");
-    img.src = "{:url('admin/login/verifycode')}?csrf_token="+csrf_token+"&rnd=" + Math.random();
-}
-</script>
+    </script>
 </body>
 </html>
