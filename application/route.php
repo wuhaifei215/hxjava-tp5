@@ -5,25 +5,17 @@
 
 use think\Route;
 
-return [
-    // 后台路由
-    'admin' => 'admin/index/index',
-    'admin/:controller' => 'admin/:controller/index',
-    'admin/:controller/:action' => 'admin/:controller/:action',
-    
-    // 商户路由
-    'user' => 'user/index/index',
-    'user/:controller' => 'user/:controller/index',
-    'user/:controller/:action' => 'user/:controller/:action',
-    
-    // 支付路由
-    'payment/:controller' => 'payment/:controller/index',
-    'payment/:controller/:action' => 'payment/:controller/:action',
-    
-    // API路由
-    'api/:controller' => 'api/:controller/index',
-    'api/:controller/:action' => 'api/:controller/:action',
-    
-    // 首页路由
-    '/' => 'admin/index/index',
-];
+Route::get('/', 'admin/index/index');
+Route::get('admin', 'admin/index/index');
+Route::get('admin/:controller', 'admin/:controller/index');
+Route::get('admin/:controller/:action', 'admin/:controller/:action');
+
+Route::get('user', 'user/index/index');
+Route::get('user/:controller', 'user/:controller/index');
+Route::get('user/:controller/:action', 'user/:controller/:action');
+
+Route::get('home', 'home/index/index');
+Route::get('home/:controller', 'home/:controller/index');
+Route::get('home/:controller/:action', 'home/:controller/:action');
+
+return [];

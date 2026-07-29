@@ -1,10 +1,10 @@
 {
     "name": "hxjava/tp5",
-    "description": "支付平台TP5升级版",
+    "description": "支付平台 TP5 升级版",
     "type": "project",
     "require": {
         "php": ">=5.6.0",
-        "topthink/framework": "^5.0"
+        "topthink/framework": "5.1.*"
     },
     "autoload": {
         "psr-4": {

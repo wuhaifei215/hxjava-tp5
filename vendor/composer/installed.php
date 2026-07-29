@@ -5,7 +5,7 @@
         'type' => 'project',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
-        'reference' => '9c9aa9662e8b3c49c470db016dab744f98edf35c',
+        'reference' => 'ce41798d369e57dd77761754d0f600ed01ca9775',
         'name' => 'hxjava/tp5',
         'dev' => false,
     ),
@@ -16,7 +16,7 @@
             'type' => 'project',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
-            'reference' => '9c9aa9662e8b3c49c470db016dab744f98edf35c',
+            'reference' => 'ce41798d369e57dd77761754d0f600ed01ca9775',
             'dev_requirement' => false,
         ),
         'topthink/framework' => array(
