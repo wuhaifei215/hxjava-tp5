@@ -2,24 +2,105 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>管理员登录 - 支付平台</title>
-    <link rel="stylesheet" href="/static/admin/css/login.css">
+    <title>{$siteconfig.websitename|default='后台管理系统'} - 登录</title>
+    <link rel="stylesheet" href="/static/login/css/reset.css">
+    <link rel="stylesheet" href="/static/login/css/login.css">
 </head>
 <body>
-    <div class="login-box">
-        <h1>支付平台管理后台</h1>
-        <form action="{:url('login/doLogin')}" method="post" class="login-form">
-            <div class="form-group">
-                <input type="text" name="username" placeholder="用户名" required>
+<div class="loginWrapper clearfix">
+    <div class="banWrapper"></div>
+    <div class="loginMain">
+        <div class="loginWidth">
+            <div class="loginLogoDiv" style="text-align:center;">
+                <h2>欢迎登录【{$siteconfig.websitename|default='支付平台'}】管理平台</h2>
             </div>
-            <div class="form-group">
-                <input type="password" name="password" placeholder="密码" required>
-            </div>
-            <div class="form-group">
-                <button type="submit" class="btn-login">登录</button>
-            </div>
-        </form>
+            <form class="formLogin" id="formlogin" method="post" role="form">
+                <div class="loginList loginListUser">
+                    <label>账号</label>
+                    <input type="text" class="loginText" name="username" id="username" value="" placeholder="请输入用户名"/>
+                </div>
+                <div class="loginList loginListPwd">
+                    <label>密码</label>
+                    <input type="password" class="loginText" name="password" id="password" value="" placeholder="请输入密码"/>
+                </div>
+                <div class="loginList loginListPwd">
+                    <label>动态码</label>
+                    <input type="text" class="loginText" name="tezheng" id="tezheng" value="" placeholder="动态码"/>
+                </div>
+                <div class="loginList loginListCode">
+                    <label>验证码</label>
+                    <input type="text" class="loginText" name="verify" id="captcha" value="" placeholder="验证码" autocomplete="off"/>
+                    <img src="{:url('admin/login/verifycode', ['csrf_token'=>$csrf_token])}" id="vercodeImg" alt="验证码" onclick="reimg()" style="cursor:pointer;vertical-align:middle;"/>
+                </div>
+                <div class="sysError" style="display:none"><label></label><span><i></i><em></em></span></div>
+                <input class="loginBtn" type="button" id="loginBtn" value="立即登录"/>
+            </form>
+        </div>
     </div>
+</div>
+<div class="loginFooter clearfix"></div>
+
+<script src="/static/js/jquery.min.js"></script>
+<script src="/static/lib/layer/layer.js"></script>
+<script>
+var csrf_token = "{$csrf_token}";
+
+$("#loginBtn").click(function () {
+    var username = $("#username").val();
+    var password = $("#password").val();
+    var verify = $("#captcha").val();
+    var tezheng = $("#tezheng").val();
+
+    username = $.trim(username);
+    password = $.trim(password);
+    verify = $.trim(verify);
+
+    if (username.length < 1) {
+        layer.msg('请输入用户名');
+        return false;
+    }
+    if (password.length < 6) {
+        layer.msg('密码长度不能少于6位');
+        return false;
+    }
+    if (verify == '') {
+        layer.msg('请输入验证码');
+        return false;
+    }
+
+    $.ajax({
+        type: 'post',
+        url: '{:url("admin/login/checkLogin")}',
+        data: { username: username, password: password, verify: verify, tezheng: tezheng },
+        dataType: 'json',
+        success: function(info) {
+            if (info.errorno == 0) {
+                layer.msg(info.msg);
+                setTimeout(function () {
+                    location.href = info.url;
+                }, 1000);
+            } else {
+                layer.msg(info.msg, {icon: 5});
+                if(info.msg.indexOf('验证码') > -1) {
+                    $('#captcha').val('');
+                    $('#captcha').focus();
+                    reimg();
+                }
+            }
+        }
+    });
+});
+
+document.onkeydown = function (e) {
+    if (event.keyCode == 13) {
+        $("#loginBtn").click();
+    }
+};
+
+function reimg() {
+    var img = document.getElementById("vercodeImg");
+    img.src = "{:url('admin/login/verifycode')}?csrf_token="+csrf_token+"&rnd=" + Math.random();
+}
+</script>
 </body>
 </html>

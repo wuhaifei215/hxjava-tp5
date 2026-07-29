@@ -6,6 +6,7 @@
 namespace app\admin\controller;
 
 use think\Db;
+use think\Page;
 use app\common\model\OrderModel;
 
 class Order extends Base
@@ -25,132 +26,110 @@ class Order extends Base
     {
         $where = [];
         
-        // 订单号
-        $pay_orderid = input('pay_orderid', '');
-        if ($pay_orderid) {
-            $where['pay_orderid'] = ['like', "%{$pay_orderid}%"];
+        $currency = input('currency', 'PHP', 'trim');
+        $where['currency'] = $currency;
+        
+        $memberid = input('memberid', 0, 'intval');
+        if ($memberid) {
+            $where['pay_memberid'] = $memberid;
         }
         
-        // 商户ID
-        $userid = input('userid', 0, 'intval');
-        if ($userid) {
-            $where['pay_memberid'] = $userid;
+        $out_trade_id = input('out_trade_id', '', 'trim');
+        if ($out_trade_id) {
+            $where['out_trade_id'] = $out_trade_id;
         }
         
-        // 订单状态
-        $pay_status = input('pay_status', '');
-        if ($pay_status !== '') {
-            $where['pay_status'] = $pay_status;
+        $orderid = input('orderid', '', 'trim');
+        if ($orderid) {
+            $where['pay_orderid'] = ['like', "%{$orderid}%"];
         }
         
-        // 时间范围
-        $start_date = input('start_date', '');
-        $end_date = input('end_date', '');
-        if ($start_date && $end_date) {
-            $where['pay_applydate'] = ['between', [strtotime($start_date), strtotime($end_date . ' 23:59:59')]];
-        } elseif ($start_date) {
-            $where['pay_applydate'] = ['egt', strtotime($start_date)];
-        } elseif ($end_date) {
-            $where['pay_applydate'] = ['elt', strtotime($end_date . ' 23:59:59')];
-        }
-        
-        // 获取分表列表
-        $tables = $this->orderModel->getTables();
-        
-        $list = [];
-        $total = 0;
-        
-        foreach ($tables as $table) {
-            $result = Db::name($table)
-                ->where($where)
-                ->order('id', 'desc')
-                ->paginate(15, false, ['query' => request()->param()]);
-            
-            if ($result) {
-                $list = array_merge($list, $result->items());
-                $total += $result->total();
+        $status = input('status', '');
+        if ($status !== '') {
+            if ($status == '1or2') {
+                $where['pay_status'] = ['between', [1, 2]];
+            } else {
+                $where['pay_status'] = $status;
             }
         }
         
-        $page = request()->param('page', 1);
-        $pageSize = 15;
+        $createtime = input('createtime', '');
+        if ($createtime) {
+            list($cstime, $cetime) = explode('|', $createtime);
+            $where['pay_applydate'] = ['between', [strtotime($cstime), strtotime($cetime ?: date('Y-m-d H:i:s'))]];
+            $where['lock_status'] = ['neq', 1];
+        } else {
+            // 默认显示今日订单
+            $todayBegin = strtotime(date('Y-m-d') . ' 00:00:00');
+            $todayEnd = strtotime(date('Y-m-d') . ' 23:59:59');
+            $where['pay_applydate'] = ['between', [$todayBegin, $todayEnd]];
+        }
         
-        // 手动分页
-        $paginatedList = array_slice($list, ($page - 1) * $pageSize, $pageSize);
+        $count = $this->orderModel->where($where)->count();
+        $page = new Page($count, 50);
         
-        $paginator = new \think\paginator\driver\Bootstrap([
-            'total' => $total,
-            'list_rows' => $pageSize,
-            'current_page' => $page,
-        ]);
+        $list = $this->orderModel
+            ->where($where)
+            ->limit($page->firstRow . ',' . $page->listRows)
+            ->order('pay_applydate desc')
+            ->select();
         
-        $this->assign('list', $paginatedList);
-        $this->assign('page', $paginator->render());
-        $this->assign('total', $total);
+        // 获取统计
+        $todayBegin = strtotime(date('Y-m-d') . ' 00:00:00');
+        $todayEnd = strtotime(date('Y-m-d') . ' 23:59:59');
+        
+        $statistics = $this->getStatistics($todayBegin, $todayEnd, $memberid, $currency);
+        
+        $this->assign('list', $list);
+        $this->assign('page', $page->show());
+        $this->assign('statistics', $statistics);
+        $this->assign('title', '订单管理');
         
         return $this->fetch();
+    }
+    
+    /**
+     * 获取统计
+     */
+    protected function getStatistics($begin, $end, $memberid = 0, $currency = 'PHP')
+    {
+        $where = [
+            'pay_applydate' => ['between', [$begin, $end]],
+            'pay_status' => ['in', [1, 2]],
+            'lock_status' => ['neq', 1],
+            'currency' => $currency,
+        ];
+        
+        if ($memberid) {
+            $where['pay_memberid'] = $memberid;
+        }
+        
+        $data = $this->orderModel
+            ->where($where)
+            ->field('SUM(pay_amount) as total_amount, COUNT(id) as total_count, SUM(pay_poundage) as total_poundage')
+            ->find();
+        
+        return [
+            'amount' => $data['total_amount'] ?? 0,
+            'count' => $data['total_count'] ?? 0,
+            'poundage' => $data['total_poundage'] ?? 0,
+        ];
     }
     
     /**
      * 订单详情
      */
-    public function detail()
+    public function show()
     {
         $id = input('id', 0, 'intval');
-        $table = input('table', '');
         
-        if ($table) {
-            $info = Db::name($table)->find($id);
-        } else {
-            $tables = $this->orderModel->getTables();
-            foreach ($tables as $t) {
-                $info = Db::name($t)->find($id);
-                if ($info) {
-                    break;
-                }
-            }
+        $info = $this->orderModel->find($id);
+        
+        if (!$info) {
+            $this->error('订单不存在');
         }
         
-        $this->assign('info', $info ?? []);
-        return $this->fetch();
-    }
-    
-    /**
-     * 订单统计
-     */
-    public function statistics()
-    {
-        $start_date = input('start_date', date('Y-m-01'));
-        $end_date = input('end_date', date('Y-m-d'));
-        
-        $where = [
-            'pay_applydate' => ['between', [strtotime($start_date), strtotime($end_date . ' 23:59:59')]],
-            'pay_status' => ['in', [1, 2]],
-        ];
-        
-        $tables = $this->orderModel->getTables();
-        
-        $totalAmount = 0;
-        $totalCount = 0;
-        
-        foreach ($tables as $table) {
-            $result = Db::name($table)
-                ->where($where)
-                ->field([
-                    'sum(pay_amount) as total_amount',
-                    'count(id) as total_count',
-                ])
-                ->find();
-            
-            $totalAmount += $result['total_amount'] ?? 0;
-            $totalCount += $result['total_count'] ?? 0;
-        }
-        
-        $this->assign('total_amount', $totalAmount);
-        $this->assign('total_count', $totalCount);
-        $this->assign('start_date', $start_date);
-        $this->assign('end_date', $end_date);
-        
+        $this->assign('info', $info);
         return $this->fetch();
     }
     
@@ -161,48 +140,42 @@ class Order extends Base
     {
         $where = [];
         
-        $pay_orderid = input('pay_orderid', '');
-        if ($pay_orderid) {
-            $where['pay_orderid'] = ['like', "%{$pay_orderid}%"];
+        $currency = input('currency', 'PHP', 'trim');
+        $where['currency'] = $currency;
+        
+        $memberid = input('memberid', 0, 'intval');
+        if ($memberid) {
+            $where['pay_memberid'] = $memberid;
         }
         
-        $userid = input('userid', 0, 'intval');
-        if ($userid) {
-            $where['pay_memberid'] = $userid;
+        $status = input('status', '');
+        if ($status !== '') {
+            $where['pay_status'] = $status;
         }
         
-        $start_date = input('start_date', '');
-        $end_date = input('end_date', '');
-        if ($start_date && $end_date) {
-            $where['pay_applydate'] = ['between', [strtotime($start_date), strtotime($end_date . ' 23:59:59')]];
+        $createtime = input('createtime', '');
+        if ($createtime) {
+            list($cstime, $cetime) = explode('|', $createtime);
+            $where['pay_applydate'] = ['between', [strtotime($cstime), strtotime($cetime ?: date('Y-m-d H:i:s'))]];
         }
         
-        $tables = $this->orderModel->getTables();
+        $list = $this->orderModel
+            ->where($where)
+            ->limit(10000)
+            ->order('pay_applydate desc')
+            ->select();
         
-        $list = [];
-        foreach ($tables as $table) {
-            $result = Db::name($table)
-                ->where($where)
-                ->order('id', 'desc')
-                ->limit(10000)
-                ->select();
-            
-            if ($result) {
-                $list = array_merge($list, $result);
-            }
-        }
-        
-        $title = ['订单号', '商户ID', '支付金额', '手续费', '订单状态', '创建时间'];
-        
+        $title = ['订单号', '商户ID', '金额', '手续费', '状态', '时间'];
         $data = [];
+        
         foreach ($list as $item) {
             $data[] = [
-                $item['pay_orderid'] ?? '',
-                $item['pay_memberid'] ?? '',
-                $item['pay_amount'] ?? 0,
-                $item['pay_poundage'] ?? 0,
-                status($item['pay_status'] ?? 0),
-                date('Y-m-d H:i:s', $item['pay_applydate'] ?? 0),
+                $item['pay_orderid'],
+                $item['pay_memberid'],
+                $item['pay_amount'],
+                $item['pay_poundage'],
+                status($item['pay_status']),
+                date('Y-m-d H:i:s', $item['pay_applydate']),
             ];
         }
         
