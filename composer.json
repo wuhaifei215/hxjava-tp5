@@ -1,0 +1,21 @@
+{
+    "name": "hxjava/tp5-payment",
+    "description": "Payment Platform based on ThinkPHP 5.1",
+    "type": "project",
+    "license": "Apache-2.0",
+    "require": {
+        "php": ">=5.6.0",
+        "topthink/framework": "5.1.*"
+    },
+    "autoload": {
+        "psr-4": {
+            "app\\": "application/"
+        },
+        "files": [
+            "application/common/common/function.php"
+        ]
+    },
+    "config": {
+        "preferred-install": "dist"
+    }
+}
