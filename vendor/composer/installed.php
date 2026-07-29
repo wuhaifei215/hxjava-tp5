@@ -1,24 +1,15 @@
 <?php return array(
     'root' => array(
-        'pretty_version' => 'dev-main',
-        'version' => 'dev-main',
+        'pretty_version' => 'v5.1.41',
+        'version' => '5.1.41.0',
         'type' => 'project',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
-        'reference' => 'ce41798d369e57dd77761754d0f600ed01ca9775',
-        'name' => 'hxjava/tp5',
-        'dev' => false,
+        'reference' => NULL,
+        'name' => 'topthink/think',
+        'dev' => true,
     ),
     'versions' => array(
-        'hxjava/tp5' => array(
-            'pretty_version' => 'dev-main',
-            'version' => 'dev-main',
-            'type' => 'project',
-            'install_path' => __DIR__ . '/../../',
-            'aliases' => array(),
-            'reference' => 'ce41798d369e57dd77761754d0f600ed01ca9775',
-            'dev_requirement' => false,
-        ),
         'topthink/framework' => array(
             'pretty_version' => 'v5.1.42',
             'version' => '5.1.42.0',
@@ -26,6 +17,15 @@
             'install_path' => __DIR__ . '/../topthink/framework',
             'aliases' => array(),
             'reference' => 'ecf1a90d397d821ce2df58f7d47e798c17eba3ad',
+            'dev_requirement' => false,
+        ),
+        'topthink/think' => array(
+            'pretty_version' => 'v5.1.41',
+            'version' => '5.1.41.0',
+            'type' => 'project',
+            'install_path' => __DIR__ . '/../../',
+            'aliases' => array(),
+            'reference' => NULL,
             'dev_requirement' => false,
         ),
         'topthink/think-installer' => array(

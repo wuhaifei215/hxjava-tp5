@@ -107,6 +107,6 @@
             "install-path": "../topthink/think-installer"
         }
     ],
-    "dev": false,
+    "dev": true,
     "dev-package-names": []
 }

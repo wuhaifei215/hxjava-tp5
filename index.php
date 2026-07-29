@@ -1,16 +1,12 @@
 <?php
 // +----------------------------------------------------------------------
-// | ThinkPHP 5.1 入口文件
+// | ThinkPHP 5.1 入口文件 (根目录)
 // +----------------------------------------------------------------------
 
-// 定义应用目录
-define('APP_PATH', __DIR__ . '/application/');
+namespace think;
 
-// 定义运行时目录
-define('RUNTIME_PATH', __DIR__ . '/runtime/');
+// 加载基础文件
+require __DIR__ . '/thinkphp/base.php';
 
-// 定义入口文件
-define('ENTRANCE', 'index');
-
-// 加载框架引导文件
-require __DIR__ . '/vendor/autoload.php';
+// 执行应用并响应
+Container::get('app')->run()->send();
