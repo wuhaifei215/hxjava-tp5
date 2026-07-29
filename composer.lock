@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "37befcec8703423bf77933b71a2c7bb4",
+    "content-hash": "8b5d22d7a4f2c92765db14065ad39239",
     "packages": [
         {
             "name": "topthink/framework",

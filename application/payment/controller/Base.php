@@ -1,94 +1,146 @@
 <?php
 // +----------------------------------------------------------------------
-// | 支付通道基础控制器
+// | 支付通道基类
 // +----------------------------------------------------------------------
 
 namespace app\payment\controller;
 
-use app\common\controller\BaseController;
+use think\Controller;
 use think\Db;
-use think\Log;
 
-class Base extends BaseController
+class Base extends Controller
 {
-    /**
-     * 通道代码
-     */
-    protected $code = '';
+    protected $code;
+    protected $channel;
+    protected $member;
     
-    /**
-     * 日志开关
-     */
-    protected $logSwitch = true;
-    
-    /**
-     * 初始化
-     */
-    public function _initialize()
+    public function __construct()
     {
-        parent::_initialize();
+        parent::__construct();
         
-        $this->code = request()->param('code', '');
-        
-        // 加载通道配置
-        $this->loadChannelConfig();
+        // 获取通道信息
+        $this->code = input('code', '');
+        if ($this->code) {
+            $this->initChannel();
+        }
     }
     
     /**
-     * 加载通道配置
+     * 初始化通道
      */
-    protected function loadChannelConfig()
+    protected function initChannel()
     {
-        if (empty($this->code)) {
-            return;
-        }
-        
-        $channel = Db::name('Channel')
-            ->where(['code' => $this->code])
+        $channel = Db::name('PayForAnother')
+            ->where(['code' => $this->code, 'status' => 1])
             ->find();
         
-        if (empty($channel)) {
-            $this->error('通道不存在');
-            exit;
+        if (!$channel) {
+            $this->error('支付通道不存在');
         }
         
         $this->channel = $channel;
-        $this->assign('channel', $channel);
     }
     
     /**
-     * 记录日志
+     * 初始化商户
      */
-    protected function log($title, $content = '')
+    protected function initMember($memberid)
     {
-        if (!$this->logSwitch) {
-            return;
+        $member = Db::name('Member')
+            ->where(['id' => $memberid])
+            ->find();
+        
+        if (!$member) {
+            $this->error('商户不存在');
         }
         
-        Log::record('[' . $this->code . '] ' . $title . ': ' . $content);
+        if ($member['status'] != 1) {
+            $this->error('商户已被禁用');
+        }
+        
+        $this->member = $member;
     }
     
     /**
-     * 返回成功
+     * 创建订单
      */
-    protected function returnSuccess($data = [], $msg = 'success')
+    protected function createOrder($data)
     {
-        return json([
-            'status' => 'success',
-            'msg' => $msg,
-            'data' => $data
-        ]);
+        $orderid = 'P' . date('YmdHis') . rand(1000, 9999);
+        
+        $orderData = [
+            'pay_orderid' => $orderid,
+            'pay_memberid' => $this->member['id'],
+            'pay_amount' => $data['amount'],
+            'pay_poundage' => $data['amount'] * $this->channel['rate'] / 100,
+            'pay_actualamount' => $data['amount'] - ($data['amount'] * $this->channel['rate'] / 100),
+            'pay_applydate' => time(),
+            'pay_successdate' => '',
+            'pay_status' => 0,
+            'pay_channel' => $this->channel['id'],
+            'pay_tongdao' => $this->code,
+            'ddlx' => isset($data['ddlx']) ? $data['ddlx'] : 0,
+            'notifyurl' => $data['notifyurl'],
+            'returnurl' => isset($data['returnurl']) ? $data['returnurl'] : '',
+            'client_ip' => getRealIp(),
+            'subject' => isset($data['subject']) ? $data['subject'] : '',
+        ];
+        
+        Db::name('Order')->insert($orderData);
+        
+        return $orderid;
     }
     
     /**
-     * 返回失败
+     * 异步通知回调
      */
-    protected function returnError($msg = 'error', $code = 0)
+    protected function notify($callback)
     {
-        return json([
-            'status' => 'error',
-            'msg' => $msg,
-            'code' => $code
-        ]);
+        $data = input('post.');
+        
+        if (empty($data)) {
+            $data = file_get_contents('php://input');
+            parse_str($data, $data);
+        }
+        
+        if (empty($data)) {
+            $this->error('参数错误');
+        }
+        
+        // 验证签名
+        if (isset($this->member['apikey'])) {
+            $sign = createSign($this->member['apikey'], $data);
+            if (!isset($data['sign']) || $sign !== $data['sign']) {
+                $this->error('签名验证失败');
+            }
+        }
+        
+        // 执行回调处理
+        $result = call_user_func($callback, $data);
+        
+        if ($result) {
+            echo 'SUCCESS';
+        } else {
+            echo 'FAIL';
+        }
+        exit;
+    }
+    
+    /**
+     * 输出成功
+     */
+    protected function success($msg = 'success')
+    {
+        echo strtoupper($msg);
+        exit;
+    }
+    
+    /**
+     * 输出失败
+     */
+    protected function fail($msg = 'fail')
+    {
+        echo strtoupper($msg);
+        exit;
     }
 }

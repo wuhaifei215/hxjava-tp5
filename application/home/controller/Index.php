@@ -1,6 +1,6 @@
 <?php
 // +----------------------------------------------------------------------
-// | 商户前台首页控制器
+// | 前台首页
 // +----------------------------------------------------------------------
 
 namespace app\home\controller;
@@ -8,29 +8,9 @@ namespace app\home\controller;
 class Index extends Base
 {
     /**
-     * 首页（跳转到登录）
+     * 首页
      */
     public function index()
-    {
-        $domain = config('domain') ?: 'localhost';
-        $protocol = is_https() ? 'https' : 'http';
-        $url = $protocol . '://' . $domain . '/user/login.html';
-        header('Location: ' . $url);
-        exit;
-    }
-    
-    /**
-     * 费率说明
-     */
-    public function rate()
-    {
-        return $this->fetch();
-    }
-    
-    /**
-     * 下载中心
-     */
-    public function download()
     {
         return $this->fetch();
     }
@@ -44,20 +24,18 @@ class Index extends Base
     }
     
     /**
-     * 生成二维码
+     * 服务条款
      */
-    public function generateQrcode()
+    public function terms()
     {
-        $str = input('str', '', 'urldecode,htmlspecialchars_decode');
-        
-        if (empty($str)) {
-            exit('请输入要生成二维码的字符串！');
-        }
-        
-        vendor('phpqrcode.phpqrcode');
-        
-        header('Content-type: image/png');
-        \QRcode::png($str, false, "L", 10, 1);
-        exit;
+        return $this->fetch();
+    }
+    
+    /**
+     * 隐私政策
+     */
+    public function privacy()
+    {
+        return $this->fetch();
     }
 }

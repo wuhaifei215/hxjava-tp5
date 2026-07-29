@@ -1,47 +1,71 @@
 <?php
 // +----------------------------------------------------------------------
-// | 用户基础控制器
+// | 商户模块基类
 // +----------------------------------------------------------------------
 
 namespace app\user\controller;
 
-use app\common\controller\BaseController;
+use think\Controller;
+use think\Session;
+use think\Db;
 
-class Base extends BaseController
+class Base extends Controller
 {
-    /**
-     * 初始化
-     */
-    protected function _initialize()
+    protected $memberInfo;
+    
+    public function __construct()
     {
-        parent::_initialize();
+        parent::__construct();
         $this->checkLogin();
     }
     
     /**
-     * 检查登录状态
+     * 检查登录
      */
     protected function checkLogin()
     {
-        $user = session('user_auth');
+        $userAuth = Session::get('user_auth');
         
-        if (empty($user)) {
+        if (empty($userAuth) || !is_array($userAuth)) {
             if (request()->isAjax()) {
-                return json(['status' => 0, 'msg' => '请先登录']);
+                $this->error('请先登录', url('user/login/index'));
             }
-            $this->redirect(url('user/login/index'));
-            exit;
+            $this->redirect('user/login/index');
         }
         
-        $this->userInfo = $user;
-        $this->assign('userInfo', $user);
+        // 获取用户信息
+        $this->memberInfo = Db::name('Member')
+            ->where(['id' => $userAuth['id']])
+            ->find();
+        
+        if (!$this->memberInfo) {
+            Session::delete('user_auth');
+            $this->redirect('user/login/index');
+        }
+        
+        if ($this->memberInfo['status'] != 1) {
+            if (request()->isAjax()) {
+                $this->error('账号已被禁用', url('user/login/index'));
+            }
+            $this->error('账号已被禁用');
+        }
     }
     
     /**
-     * 获取当前用户ID
+     * 输出成功
      */
-    protected function getUserId()
+    protected function success($msg = '操作成功', $data = [])
     {
-        return isset($this->userInfo['id']) ? $this->userInfo['id'] : 0;
+        $result = ['status' => 'success', 'msg' => $msg, 'data' => $data];
+        return json($result);
+    }
+    
+    /**
+     * 输出错误
+     */
+    protected function error($msg = '操作失败', $data = [])
+    {
+        $result = ['status' => 'error', 'msg' => $msg, 'data' => $data];
+        return json($result);
     }
 }

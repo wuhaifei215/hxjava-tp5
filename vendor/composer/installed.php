@@ -1,22 +1,22 @@
 <?php return array(
     'root' => array(
-        'pretty_version' => '1.0.0+no-version-set',
-        'version' => '1.0.0.0',
+        'pretty_version' => 'dev-main',
+        'version' => 'dev-main',
         'type' => 'project',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
-        'reference' => NULL,
-        'name' => 'hxjava/tp5-payment',
-        'dev' => true,
+        'reference' => '9c9aa9662e8b3c49c470db016dab744f98edf35c',
+        'name' => 'hxjava/tp5',
+        'dev' => false,
     ),
     'versions' => array(
-        'hxjava/tp5-payment' => array(
-            'pretty_version' => '1.0.0+no-version-set',
-            'version' => '1.0.0.0',
+        'hxjava/tp5' => array(
+            'pretty_version' => 'dev-main',
+            'version' => 'dev-main',
             'type' => 'project',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
-            'reference' => NULL,
+            'reference' => '9c9aa9662e8b3c49c470db016dab744f98edf35c',
             'dev_requirement' => false,
         ),
         'topthink/framework' => array(
