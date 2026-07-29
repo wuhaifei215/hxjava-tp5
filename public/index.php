@@ -13,7 +13,7 @@ define('RUNTIME_PATH', __DIR__ . '/../runtime/');
 define('ROOT_PATH', __DIR__ . '/../');
 
 // 定义核心框架目录
-define('THINK_PATH', __DIR__ . '/../vendor/topthink/framework/');
+define('THINK_PATH', __DIR__ . '/../thinkphp/');
 
 // 定义扩展目录
 define('EXTEND_PATH', __DIR__ . '/../extend/');
@@ -22,4 +22,4 @@ define('EXTEND_PATH', __DIR__ . '/../extend/');
 define('PUBLIC_PATH', __DIR__ . '/');
 
 // 加载框架引导文件
-require __DIR__ . '/../vendor/topthink/framework/start.php';
+require __DIR__ . '/../thinkphp/base.php';
