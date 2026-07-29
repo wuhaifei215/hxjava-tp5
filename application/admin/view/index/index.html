@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{$siteconfig.websitename|default='支付平台'} - 管理后台</title>
+    <link href="/static/front/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/static/front/css/font-awesome.min.css" rel="stylesheet">
+    <link href="/static/front/css/animate.css" rel="stylesheet">
+    <link href="/static/front/css/style.css" rel="stylesheet">
+    <link href="/static/front/css/zuy.css" rel="stylesheet">
+</head>
+<body class="fixed-sidebar full-height-layout gray-bg" style="overflow:hidden">
+<div class="zuy-header">
+    <nav class="navbar navbar-static-top" role="navigation">
+        <ul class="nav navbar-left">
+            <li class="nav-header zuy-user">
+                <div class="dropdown profile-element">
+                    <span><i class="iconfont icon-mine_fill"></i></span>
+                    <a data-toggle="dropdown" class="dropdown-toggle" href="#">
+                        <span class="m-t-xs">
+                            <font>{$member.username|default=''}</font>
+                            <label>【{$member.groupid == 1 ? '总管理员' : '管理员'}】</label>
+                        </span>
+                    </a>
+                </div>
+                <div class="logo-element">MENU</div>
+            </li>
+        </ul>
+        <ul class="nav navbar-top-links navbar-right">
+            <li class="hidden-xs edtpwd">
+                <a href="javascript:;" onclick="reset_pwd('修改密码', '{:url(\'admin/system/editPassword\')}', 360, 320)">
+                    <i class="iconfont icon-mima"></i><label>修改密码</label>
+                </a>
+            </li>
+            <li class="hidden-xs">
+                <a href="{:url('admin/login/loginout')}">
+                    <i class="fa fa-sign-out"></i><label>退出登录</label>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</div>
+
+<div id="wrapper">
+    <!--左侧导航开始-->
+    {include file="public/left"}
+    <!--左侧导航结束-->
+    
+    <!--右侧部分开始-->
+    <div id="page-wrapper" class="gray-bg dashbard-1">
+        <div class="row J_mainContent" id="content-main">
+            <iframe class="J_iframe" name="iframe0" width="100%" height="100%" 
+                    src="{:url('admin/index/main')}" frameborder="0" data-id="{:url('admin/index/main')}" seamless></iframe>
+        </div>
+        <div class="footer">
+            <div class="pull-right">版本：v2.0</div>
+        </div>
+    </div>
+    <!--右侧部分结束-->
+</div>
+
+<script src="/static/js/jquery.min.js"></script>
+<script src="/static/front/js/plugins/metisMenu/jquery.metisMenu.js"></script>
+<script src="/static/front/js/plugins/slimscroll/jquery.slimscroll.min.js"></script>
+<script src="/static/front/js/hplus.js"></script>
+<script src="/static/front/js/contabs.js"></script>
+<script src="/static/lib/layer/layer.js"></script>
+
+<script>
+function reset_pwd(title, url, w, h) {
+    layer.open({
+        type: 2,
+        title: title,
+        area: [w + 'px', h + 'px'],
+        content: url
+    });
+}
+
+// 提现通知
+<if condition="$siteconfig.withdraw eq 1">
+setInterval(function() {
+    $.ajax({
+        type: "GET",
+        url: "{:url('admin/withdrawal/checkNotice')}",
+        cache: false,
+        success: function (res) {
+            if (res.num > 0) {
+                layer.msg('有新提现申请: ' + res.num + '条', {icon: 6, time: 3000});
+            }
+        }
+    });
+}, 10000);
+</if>
+</script>
+</body>
+</html>

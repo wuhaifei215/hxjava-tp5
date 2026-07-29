@@ -1,0 +1,110 @@
+<nav class="navbar-default navbar-static-side" role="navigation">
+    <div class="nav-close"><i class="fa fa-times-circle"></i></div>
+    <div class="slimScrollDiv" style="position: relative; overflow: hidden; width: auto; height: 100%;">
+        <div class="sidebar-collapse" style="overflow: hidden; width: auto; height: 100%;">
+            <ul class="nav" id="side-menu">
+                <li class="nav-header">
+                    <div class="dropdown profile-element">
+                        <span><img alt="image" class="img-circle" src="/static/admin/images/profile_small.jpg"></span>
+                        <a data-toggle="dropdown" class="dropdown-toggle" href="#">
+                            <span class="clear">
+                                <span class="block m-t-xs">
+                                    <strong class="font-bold">{$member.username|default='Admin'}</strong>
+                                </span>
+                                <span class="text-muted text-xs block">{$member.groupid == 1 ? '总管理员' : '管理员'}</span>
+                            </span>
+                        </a>
+                    </div>
+                    <div class="logo-element">支付</div>
+                </li>
+                
+                <li>
+                    <a href="#">
+                        <i class="fa fa-home"></i>
+                        <span class="nav-label">控制台</span>
+                        <span class="fa arrow"></span>
+                    </a>
+                    <ul class="nav nav-second-level">
+                        <li><a class="J_menuItem" href="{:url('admin/index/main')}">系统概况</a></li>
+                    </ul>
+                </li>
+                
+                <li>
+                    <a href="#">
+                        <i class="fa fa-user"></i>
+                        <span class="nav-label">用户管理</span>
+                        <span class="fa arrow"></span>
+                    </a>
+                    <ul class="nav nav-second-level">
+                        <li><a class="J_menuItem" href="{:url('admin/user/index')}">商户列表</a></li>
+                        <li><a class="J_menuItem" href="{:url('admin/user/agentCateList')}">代理等级</a></li>
+                    </ul>
+                </li>
+                
+                <li>
+                    <a href="#">
+                        <i class="fa fa-shopping-cart"></i>
+                        <span class="nav-label">订单管理</span>
+                        <span class="fa arrow"></span>
+                    </a>
+                    <ul class="nav nav-second-level">
+                        <li><a class="J_menuItem" href="{:url('admin/order/index')}">订单列表</a></li>
+                        <li><a class="J_menuItem" href="{:url('admin/order/export')}">订单导出</a></li>
+                    </ul>
+                </li>
+                
+                <li>
+                    <a href="#">
+                        <i class="fa fa-credit-card"></i>
+                        <span class="nav-label">提现管理</span>
+                        <span class="fa arrow"></span>
+                    </a>
+                    <ul class="nav nav-second-level">
+                        <li><a class="J_menuItem" href="{:url('admin/withdrawal/index')}">代付列表</a></li>
+                        <li><a class="J_menuItem" href="{:url('admin/withdrawal/dfapply')}">代付申请</a></li>
+                    </ul>
+                </li>
+                
+                <li>
+                    <a href="#">
+                        <i class="fa fa-cogs"></i>
+                        <span class="nav-label">通道管理</span>
+                        <span class="fa arrow"></span>
+                    </a>
+                    <ul class="nav nav-second-level">
+                        <li><a class="J_menuItem" href="{:url('admin/channel/index')}">支付通道</a></li>
+                        <li><a class="J_menuItem" href="{:url('admin/channel/account')}">通道账户</a></li>
+                    </ul>
+                </li>
+                
+                <li>
+                    <a href="#">
+                        <i class="fa fa-gear"></i>
+                        <span class="nav-label">系统设置</span>
+                        <span class="fa arrow"></span>
+                    </a>
+                    <ul class="nav nav-second-level">
+                        <li><a class="J_menuItem" href="{:url('admin/system/base')}">基本设置</a></li>
+                        <li><a class="J_menuItem" href="{:url('admin/system/email')}">邮件设置</a></li>
+                        <li><a class="J_menuItem" href="{:url('admin/system/smssz')}">短信设置</a></li>
+                    </ul>
+                </li>
+                
+                <li>
+                    <a href="#">
+                        <i class="fa fa-shield"></i>
+                        <span class="nav-label">权限管理</span>
+                        <span class="fa arrow"></span>
+                    </a>
+                    <ul class="nav nav-second-level">
+                        <li><a class="J_menuItem" href="{:url('admin/admin/index')}">管理员</a></li>
+                        <li><a class="J_menuItem" href="{:url('admin/auth/index')}">角色管理</a></li>
+                        <li><a class="J_menuItem" href="{:url('admin/menu/index')}">菜单管理</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    <div class="slimScrollBar" style="background: rgb(0, 0, 0); width: 4px; position: absolute; top: 0px; opacity: 0.4; border-radius: 7px; z-index: 99; right: 1px; height: 688px; display: none;"></div>
+    <div class="slimScrollRail" style="width: 4px; height: 100%; position: absolute; top: 0px; display: none; background: rgb(51, 51, 51); border-radius: 7px; opacity: 0.2; z-index: 90;"></div>
+</div>
+</nav>
