@@ -1,0 +1,145 @@
+{extend name="public/base" /}
+
+{block name="content"}
+<div class="layui-fluid">
+    <div class="layui-row layui-col-space15">
+        <!-- 统计卡片 -->
+        <div class="layui-col-md3">
+            <div class="layui-card">
+                <div class="layui-card-header">今日充值金额</div>
+                <div class="layui-card-body" style="text-align:center;">
+                    <h2 style="color:#2196F3;">{$todayRechargeAmount|number_format=2}</h2>
+                    <p>{$todayRechargeCount} 笔</p>
+                </div>
+            </div>
+        </div>
+        <div class="layui-col-md3">
+            <div class="layui-card">
+                <div class="layui-card-header">今日代付金额</div>
+                <div class="layui-card-body" style="text-align:center;">
+                    <h2 style="color:#4CAF50;">{$todayPaymentAmount|number_format=2}</h2>
+                    <p>{$todayPaymentCount} 笔</p>
+                </div>
+            </div>
+        </div>
+        <div class="layui-col-md3">
+            <div class="layui-card">
+                <div class="layui-card-header">商户总数</div>
+                <div class="layui-card-body" style="text-align:center;">
+                    <h2 style="color:#FF9800;">{$memberCount}</h2>
+                    <p>今日新增 {$activeMemberToday} 人</p>
+                </div>
+            </div>
+        </div>
+        <div class="layui-col-md3">
+            <div class="layui-card">
+                <div class="layui-card-header">待处理代付</div>
+                <div class="layui-card-body" style="text-align:center;">
+                    <h2 style="color:#F44336;">{$pendingPaymentCount}</h2>
+                    <p>共 {$channelCount} 个通道</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 图表 -->
+    <div class="layui-row layui-col-space15">
+        <div class="layui-col-md12">
+            <div class="layui-card">
+                <div class="layui-card-header">近7天订单趋势</div>
+                <div class="layui-card-body">
+                    <div id="order-chart" style="height:300px;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 最近订单 -->
+    <div class="layui-row layui-col-space15">
+        <div class="layui-col-md12">
+            <div class="layui-card">
+                <div class="layui-card-header">今日订单</div>
+                <div class="layui-card-body">
+                    <table class="layui-table">
+                        <thead>
+                            <tr>
+                                <th>订单号</th>
+                                <th>商户</th>
+                                <th>金额</th>
+                                <th>通道</th>
+                                <th>状态</th>
+                                <th>时间</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {volist name="recentOrders" id="vo"}
+                            <tr>
+                                <td>{$vo.pay_orderid}</td>
+                                <td>{$vo.pay_memberid - 10000}</td>
+                                <td>{$vo.pay_amount}</td>
+                                <td>{$vo.pay_zh_tongdao|default='-'}</td>
+                                <td>
+                                    {switch name="vo.pay_status"}
+                                        {case value="0"}<span class="layui-badge">未处理</span>{/case}
+                                        {case value="1"}<span class="layui-badge layui-bg-green">成功</span>{/case}
+                                        {case value="2"}<span class="layui-badge layui-bg-green">已返回</span>{/case}
+                                        {case value="3"}<span class="layui-badge layui-bg-orange">失败</span>{/case}
+                                    {/switch}
+                                </td>
+                                <td>{$vo.pay_applydate|date='Y-m-d H:i:s'}</td>
+                            </tr>
+                            {/volist}
+                            {empty name="recentOrders"}
+                            <tr><td colspan="6" style="text-align:center;">暂无数据</td></tr>
+                            {/empty}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{/block}
+
+{block name="script"}
+<script src="/static/admin/lib/echarts.min.js"></script>
+<script>
+layui.use(['element', 'layer'], function() {
+    // 渲染图表
+    var chartData = {$weekTrend|raw};
+    var chart = echarts.init(document.getElementById('order-chart'));
+    var option = {
+        tooltip: {
+            trigger: 'axis'
+        },
+        legend: {
+            data: ['订单数', '金额']
+        },
+        xAxis: {
+            type: 'category',
+            data: chartData.date
+        },
+        yAxis: [
+            {type: 'value', name: '订单数'},
+            {type: 'value', name: '金额', axisLabel: {formatter: '{value}'}}
+        ],
+        series: [
+            {
+                name: '订单数',
+                type: 'bar',
+                data: chartData.count,
+                itemStyle: {color: '#2196F3'}
+            },
+            {
+                name: '金额',
+                type: 'line',
+                yAxisIndex: 1,
+                data: chartData.amount,
+                itemStyle: {color: '#4CAF50'}
+            }
+        ]
+    };
+    chart.setOption(option);
+});
+</script>
+{/block}

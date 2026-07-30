@@ -1,0 +1,10 @@
+/runtime/
+/vendor/
+/.idea/
+/.env
+/.env.local
+/.env.*.local
+*.log
+*.cache
+.DS_Store
+Thumbs.db

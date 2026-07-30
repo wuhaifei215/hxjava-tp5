@@ -1,0 +1,41 @@
+{
+    "name": "hxjava/pay",
+    "description": "HXJAVA Payment System - ThinkPHP 5.1",
+    "type": "project",
+    "license": "proprietary",
+    "require": {
+        "php": ">=7.2.0",
+        "topthink/framework": "^5.1.40",
+        "topthink/think-queue": "^2.0",
+        "predis/predis": "^1.1",
+        "phpmailer/phpmailer": "^6.5"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^9.0",
+        "mockery/mockery": "^1.4"
+    },
+    "autoload": {
+        "psr-4": {
+            "app\\": "application/"
+        },
+        "files": [
+            "application/common/function.php"
+        ]
+    },
+    "config": {
+        "preferred-install": "dist",
+        "secure-http": false,
+        "allow-plugins": {
+            "topthink/think-installer": true
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "scripts": {
+        "post-install-cmd": [
+            "mkdir -p runtime",
+            "mkdir -p application/runtime"
+        ],
+        "test": "phpunit"
+    }
+}

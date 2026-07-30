@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录 - HXJAVA支付系统</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+        .login-box { background: white; border-radius: 10px; padding: 40px; width: 400px; box-shadow: 0 15px 35px rgba(0,0,0,0.2); }
+        .login-box h1 { text-align: center; color: #667eea; margin-bottom: 30px; font-size: 28px; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; color: #333; font-weight: 500; }
+        .form-group input { width: 100%; padding: 12px 15px; border: 1px solid #ddd; border-radius: 5px; font-size: 14px; transition: border-color 0.3s; }
+        .form-group input:focus { outline: none; border-color: #667eea; }
+        .captcha-group { display: flex; gap: 10px; }
+        .captcha-group input { flex: 1; }
+        .captcha-group img { height: 42px; border-radius: 5px; cursor: pointer; }
+        .btn { width: 100%; padding: 12px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 5px; font-size: 16px; cursor: pointer; transition: opacity 0.3s; }
+        .btn:hover { opacity: 0.9; }
+        .error { color: #f00; text-align: center; margin-bottom: 15px; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <div class="login-box">
+        <h1>HXJAVA 支付系统</h1>
+        <div class="error" id="error-msg"></div>
+        <form id="login-form">
+            <div class="form-group">
+                <label>用户名</label>
+                <input type="text" name="username" placeholder="请输入用户名" required>
+            </div>
+            <div class="form-group">
+                <label>密码</label>
+                <input type="password" name="password" placeholder="请输入密码" required>
+            </div>
+            <div class="form-group captcha-group">
+                <input type="text" name="captcha" placeholder="验证码" required>
+                <img src="{:url('admin/login/captcha')}" onclick="this.src='{:url(\"admin/login/captcha\")}?t='+Math.random()" title="点击刷新">
+            </div>
+            <button type="submit" class="btn">登 录</button>
+        </form>
+    </div>
+    
+    <script src="/static/admin/js/jquery.min.js"></script>
+    <script>
+    $(function() {
+        $('#login-form').on('submit', function(e) {
+            e.preventDefault();
+            $.post('{:url("admin/login/login")}', $(this).serialize(), function(res) {
+                if (res.code == 1) {
+                    location.href = res.url;
+                } else {
+                    $('#error-msg').text(res.msg);
+                }
+            });
+        });
+    });
+    </script>
+</body>
+</html>
