@@ -38,16 +38,10 @@ class Login extends Controller
         if ($this->request->isPost()) {
             $username = input('post.username/s', '');
             $password = input('post.password/s', '');
-            $captcha = input('post.captcha/s', '');
             
             // 验证参数
             if (empty($username) || empty($password)) {
                 return json(['code' => 0, 'msg' => '用户名或密码不能为空']);
-            }
-            
-            // 验证码验证
-            if (!captcha_check($captcha)) {
-                return json(['code' => 0, 'msg' => '验证码错误']);
             }
             
             // 查询用户
@@ -63,8 +57,6 @@ class Login extends Controller
             // 验证密码
             $passwordHash = md5($password . $admin['salt']);
             if ($passwordHash !== $admin['password']) {
-                // 记录登录失败
-                $this->logLogin($admin['id'], 0, '密码错误');
                 return json(['code' => 0, 'msg' => '密码错误']);
             }
             
@@ -76,7 +68,7 @@ class Login extends Controller
                 'groupid' => $admin['groupid'],
                 'last_login_time' => $admin['last_login_time'],
                 'last_login_ip' => $admin['last_login_ip'],
-                'expire_time' => time() + 7200, // 2小时过期
+                'expire_time' => time() + 7200,
             ];
             
             Session::set('admin_auth', $authData);
@@ -91,10 +83,7 @@ class Login extends Controller
                     'login_count' => ['inc', 1],
                 ]);
             
-            // 记录登录成功
-            $this->logLogin($admin['id'], 1, '登录成功');
-            
-            return json(['code' => 1, 'msg' => '登录成功', 'url' => '/admin/index/index']);
+            return json(['code' => 1, 'msg' => '登录成功', 'url' => '/admin/index/dashboard']);
         }
         
         return json(['code' => 0, 'msg' => '请求方式错误']);

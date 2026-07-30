@@ -22,7 +22,7 @@ class Index extends Base
      */
     public function index()
     {
-        return $this->fetch();
+        return redirect('/admin/index/dashboard');
     }
     
     /**
@@ -147,16 +147,14 @@ class Index extends Base
         // 系统信息
         $info = [
             'php_version' => PHP_VERSION,
-            'mysql_version' => Db::query('SELECT VERSION() as v')[0]['v'] ?? 'unknown',
+            'mysql_version' => 'Unknown',
             'think_version' => '5.1',
-            'server_software' => $_SERVER['SERVER_SOFTWARE'] ?? 'unknown',
+            'server_software' => $_SERVER['SERVER_SOFTWARE'] ?? 'Unknown',
             'upload_max_filesize' => ini_get('upload_max_filesize'),
             'max_execution_time' => ini_get('max_execution_time') . 's',
         ];
         
-        $this->assign('info', $info);
-        
-        return $this->fetch();
+        return json(['code' => 0, 'data' => $info]);
     }
     
     /**

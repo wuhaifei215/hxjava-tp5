@@ -1,21 +1,33 @@
-{extend name="public/base" /}
-
-{block name="content"}
-<div class="layui-fluid">
-    <div class="layui-card">
-        <div class="layui-card-header layuiadmin-card-header-auto">
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>商户管理 - HXJAVA支付系统</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/layui@2.8.0/dist/css/layui.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f0f2f5; }
+        .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; }
+        .header h1 { font-size: 20px; }
+        .header a { color: white; text-decoration: none; }
+        .container { padding: 20px; }
+        .search-box { background: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>HXJAVA 支付系统 - 商户管理</h1>
+        <div class="user-info">
+            <a href="{:url('admin/login/logout')}">退出</a>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="search-box">
             <form class="layui-form" lay-filter="search-form">
                 <div class="layui-form-item">
                     <div class="layui-inline">
-                        <input type="text" name="keyword" placeholder="商户号/用户名/邮箱/手机" class="layui-input" style="width:200px;">
-                    </div>
-                    <div class="layui-inline">
-                        <select name="groupid">
-                            <option value="">用户组</option>
-                            {volist name="groups" id="vo"}
-                            <option value="{$vo.id}">{$vo.title}</option>
-                            {/volist}
-                        </select>
+                        <input type="text" name="keyword" placeholder="商户号/用户名/邮箱" class="layui-input" style="width:200px;">
                     </div>
                     <div class="layui-inline">
                         <select name="status">
@@ -27,113 +39,53 @@
                     <div class="layui-inline">
                         <button type="button" class="layui-btn" lay-submit lay-filter="search">搜索</button>
                         <button type="reset" class="layui-btn layui-btn-primary">重置</button>
+                        <button type="button" class="layui-btn layui-btn-normal" id="addBtn">添加商户</button>
                     </div>
                 </div>
             </form>
         </div>
-        <div class="layui-card-body">
-            <table id="member-table" lay-filter="member-table"></table>
-        </div>
+        
+        <table id="member-table" class="layui-table" lay-filter="member-table"></table>
     </div>
-</div>
-{/block}
-
-{block name="script"}
-<script type="text/html" id="toolbar">
-    <div class="layui-btn-container">
-        <button class="layui-btn layui-btn-sm" lay-event="add">添加商户</button>
-    </div>
-</script>
-<script type="text/html" id="statusTpl">
-    {{# if(d.status == 1){ }}
-    <span class="layui-badge layui-bg-green">正常</span>
-    {{# } else { }}
-    <span class="layui-badge">禁用</span>
-    {{# } }}
-</script>
-<script type="text/html" id="actionTpl">
-    <a class="layui-btn layui-btn-xs" lay-event="detail">详情</a>
-    <a class="layui-btn layui-btn-normal layui-btn-xs" lay-event="edit">编辑</a>
-    <a class="layui-btn layui-btn-danger layui-btn-xs" lay-event="money">资金</a>
-</script>
-<script>
-layui.use(['table', 'form'], function() {
-    var table = layui.table;
-    var form = layui.form;
-    var layer = layui.layer;
     
-    // 渲染表格
-    table.render({
-        elem: '#member-table',
-        url: '{:url("admin/member/lists")}',
-        page: true,
-        toolbar: '#toolbar',
-        defaultToolbar: ['filter', 'exports'],
-        cols: [[
-            {field: 'id', title: 'ID', width: 80},
-            {field: 'memberid', title: '商户号', width: 100, templet: function(d) { return d.id + 10000; }},
-            {field: 'username', title: '用户名', width: 150},
-            {field: 'email', title: '邮箱', width: 180},
-            {field: 'mobile', title: '手机', width: 130},
-            {field: 'groupname', title: '用户组', width: 120},
-            {field: 'balance', title: '余额', width: 120},
-            {field: 'blockedbalance', title: '冻结', width: 100},
-            {field: 'authorized', title: '认证', width: 80, templet: function(d) {
-                return d.authorized == 1 ? '<span class="layui-badge layui-bg-green">已认证</span>' : '<span class="layui-badge">未认证</span>';
-            }},
-            {field: 'status', title: '状态', width: 80, templet: '#statusTpl'},
-            {field: 'regdatetime', title: '注册时间', width: 180},
-            {fixed: 'right', title: '操作', width: 180, toolbar: '#actionTpl'}
-        ]]
-    });
-    
-    // 搜索
-    form.on('submit(search)', function(data) {
-        table.reload('member-table', {
-            where: data.field,
-            page: {curr: 1}
+    <script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/layui@2.8.0/dist/layui.js"></script>
+    <script>
+    layui.use(['table', 'form', 'layer'], function() {
+        var table = layui.table;
+        var form = layui.form;
+        var layer = layui.layer;
+        
+        table.render({
+            elem: '#member-table',
+            url: '{:url("admin/member/lists")}',
+            page: true,
+            cols: [[
+                {field: 'id', title: 'ID', width: 80},
+                {field: 'memberid', title: '商户号', width: 100, templet: function(d) { return d.id + 10000; }},
+                {field: 'username', title: '用户名', width: 150},
+                {field: 'email', title: '邮箱', width: 180},
+                {field: 'balance', title: '余额', width: 120},
+                {field: 'blockedbalance', title: '冻结', width: 100},
+                {field: 'authorized', title: '认证', width: 80, templet: function(d) {
+                    return d.authorized == 1 ? '<span class="layui-btn layui-btn-xs layui-btn-green">已认证</span>' : '<span class="layui-btn layui-btn-xs">未认证</span>';
+                }},
+                {field: 'status', title: '状态', width: 80, templet: function(d) {
+                    return d.status == 1 ? '<span class="layui-btn layui-btn-xs layui-btn-green">正常</span>' : '<span class="layui-btn layui-btn-xs layui-btn-danger">禁用</span>';
+                }},
+                {field: 'regdatetime', title: '注册时间', width: 180}
+            ]]
         });
-        return false;
+        
+        form.on('submit(search)', function(data) {
+            table.reload('member-table', {where: data.field, page: {curr: 1}});
+            return false;
+        });
+        
+        $('#addBtn').on('click', function() {
+            layer.msg('添加商户功能开发中');
+        });
     });
-    
-    // 工具栏
-    table.on('toolbar(member-table)', function(obj) {
-        if (obj.event === 'add') {
-            layer.open({
-                type: 2,
-                title: '添加商户',
-                area: ['600px', '500px'],
-                content: '{:url("admin/member/add")}'
-            });
-        }
-    });
-    
-    // 行操作
-    table.on('tool(member-table)', function(obj) {
-        var data = obj.data;
-        if (obj.event === 'detail') {
-            layer.open({
-                type: 2,
-                title: '商户详情',
-                area: ['800px', '600px'],
-                content: '{:url("admin/member/detail")}?id=' + data.id
-            });
-        } else if (obj.event === 'edit') {
-            layer.open({
-                type: 2,
-                title: '编辑商户',
-                area: ['600px', '500px'],
-                content: '{:url("admin/member/edit")}?id=' + data.id
-            });
-        } else if (obj.event === 'money') {
-            layer.open({
-                type: 2,
-                title: '资金操作',
-                area: ['500px', '350px'],
-                content: '{:url("admin/member/money")}?id=' + data.id
-            });
-        }
-    });
-});
-</script>
-{/block}
+    </script>
+</body>
+</html>

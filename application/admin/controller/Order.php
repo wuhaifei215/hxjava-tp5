@@ -8,7 +8,7 @@ namespace app\admin\controller;
 use think\facade\Db;
 use think\facade\Session;
 use think\facade\Log;
-use app\common\model\Order;
+use app\common\model\Order as orderModel;
 use app\common\service\PayService;
 
 /**
@@ -24,7 +24,7 @@ class Order extends Base
     public function __construct()
     {
         parent::__construct();
-        $this->orderModel = new Order();
+        $this->orderModel = new orderModel();
         $this->payService = new PayService();
     }
 
